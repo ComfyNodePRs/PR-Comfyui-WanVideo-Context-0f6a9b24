@@ -48,3 +48,12 @@ class WanVideoContextSelector:
         )
         
         return (selected_frames,)
+
+# Mapping for init
+NODE_CLASS_MAPPINGS = {
+    "WanVideoContextSelector": WanVideoContextSelector
+}
+
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "WanVideoContextSelector": "WanVideo Context Selector"
+}
