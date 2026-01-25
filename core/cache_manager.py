@@ -22,10 +22,10 @@ class CacheManager:
         """
         Retrieves embeddings, handling cache invalidation if the model changes.
         """
-        # 1. Check for Model Swaps (Crucial for Workflow changes)
+
         current_encoder_id = id(encoder_obj)
         if self._last_encoder_id != -1 and current_encoder_id != self._last_encoder_id:
-            # The user swapped the CLIP Vision model node upstream. Flush everything.
+    
             self.clear()
             
         self._last_encoder_id = current_encoder_id
@@ -33,22 +33,22 @@ class CacheManager:
         total_input_frames = images.shape[0]
         cache_len = len(self.embedding_cache)
         
-        # 2. Check for History Reset
+
         if start_index == 0 and total_input_frames < cache_len:
             self.clear()
             cache_len = 0
 
-        # Calculate range
+
         needed_end = start_index + total_input_frames
         compute_start_global = max(cache_len, start_index)
         tensor_offset = compute_start_global - start_index
         
-        # 3. Compute New Embeddings
+
         if tensor_offset < total_input_frames:
             new_frames = images[tensor_offset:]
             
             with torch.no_grad():
-                batch_size = 16 # Optimized batch size
+                batch_size = 1
                 for i in range(0, new_frames.shape[0], batch_size):
                     batch = new_frames[i : i + batch_size]
                     try:
@@ -59,7 +59,7 @@ class CacheManager:
                         print(f"[WanVideo Cache] Error encoding batch: {e}")
                         return None
                             
-        # 4. Return
+
         if not self.embedding_cache:
             return None
             

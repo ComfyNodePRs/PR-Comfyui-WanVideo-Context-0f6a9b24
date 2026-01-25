@@ -45,49 +45,25 @@ def perform_soft_nms(scores: torch.Tensor, k: int, radius: int, threshold: float
     Returns:
         Tensor of selected indices.
     """
-    # Create a working copy to modify scores in-place
-    # Force float for multiplication
+
     work_scores = scores.clone().float() 
     selected_indices = []
-    
-    # 0.5 decay factor for neighbors
+
     decay_factor = 0.5 
 
     for _ in range(k):
-        # 1. Find best candidate
-        best_idx = torch.argmax(work_scores).item()
-        score_val = work_scores[best_idx].item()
-        
-        # 2. Threshold Check
-        # If the best remaining score is garbage, stop filling the context.
-        # Quality over Quantity.
+        best_idx = int(torch.argmax(work_scores).item())
+        score_val = float(work_scores[best_idx].item())
         if score_val < threshold:
             break
-            
-        # 3. Select
-        selected_indices.append(best_idx)
         
-        # 4. Suppress (Soft NMS)
-        # Mark self as visited (-infinity)
+        selected_indices.append(best_idx)
+
         work_scores[best_idx] = -float('inf')
         
         if radius > 0:
-            # Apply decay to neighbors to discourage clustering
-            start_r = max(0, best_idx - radius)
-            end_r = min(work_scores.shape[0], best_idx + radius + 1)
-            
-            # We multiply positive scores by decay? 
-            # Note: Cosine sim can be negative. 
-            # If negative, making it smaller (closer to 0) actually improves it? No.
-            # We want to LOWER the score.
-            # If score > 0: score * 0.5 (Gets smaller)
-            # If score < 0: score * 1.5 (Gets more negative)?
-            # Simple approach: Subtract a penalty.
-            
-            # Let's use subtraction penalty for stability
-            # penalty = 0.5 relative to the max score?
-            # Let's stick to simple scalar multiplication for positive scores which is the common case
-            
+            start_r = int(max(0, best_idx - radius))
+            end_r = int(min(work_scores.shape[0], best_idx + radius + 1))
             mask = work_scores[start_r:end_r] > 0
             work_scores[start_r:end_r][mask] *= decay_factor
 
