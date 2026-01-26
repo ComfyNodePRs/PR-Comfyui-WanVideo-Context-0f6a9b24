@@ -13,7 +13,7 @@ class WanVideoContextSelector:
             "optional": {
                 "clip_vision": ("CLIP_VISION",),
                 "text_encoder": ("WANTEXTENCODER",),
-                "current_prompt": ("STRING", {"multiline": True, "dynamicPrompts": True}),
+                "current_prompt": ("STRING", {"multiline": True}),
                 "contiguous_size": ("INT", {"default": 4, "min": 0, "max": 32, "tooltip": "Recent frames to always preserve"}),
                 "text_weight": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01, "tooltip": "0=Visual Only, 1=prompt Only"}),
                 "diversity_radius": ("INT", {"default": 16, "min": 0, "max": 128, "tooltip": "Suppression window to prevent clumping (Soft-NMS)"}),
@@ -31,7 +31,7 @@ class WanVideoContextSelector:
                       contiguous_size=4, text_weight=0.0, diversity_radius=0, similarity_threshold=0.0):
         
         if images is None:
-            return (torch.zeros((1, 512, 512, 3)),)
+            return (None,)
 
         strategy = SelectorFactory.get_strategy(selection_mode)
         
